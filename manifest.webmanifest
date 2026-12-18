@@ -1,0 +1,2 @@
+{"id":"./","name":"Su Hatırlatıcı","short_name":"Su Vakti","description":"Seçtiğin saatlerde su içmen için alarm çalar.","lang":"tr","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#e2f4f5","theme_color":"#e2f4f5",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

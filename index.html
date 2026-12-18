@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Su Hatırlatıcı</title>
+<meta name="description" content="Seçtiğin saatlerde su içmen için alarm çalar.">
+<meta name="theme-color" content="#e2f4f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a2029" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Su Vakti">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--air:#e2f4f5;--water:#6fcbdc;--water2:#a3dfe8;--ink:#07303d;--soft:#3d626d;--line:#c3dde1;--page:#f7fbfb;--btn:#07303d;--btnink:#fff;--alarm:#ff7d5c}
+@media(prefers-color-scheme:dark){:root{--air:#0a2029;--water:#0f5b72;--water2:#114357;--ink:#e6f6f9;--soft:#a3c3cb;--line:#24424c;--page:#07171e;--btn:#e6f6f9;--btnink:#07303d}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;background:none;font-weight:600;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--alarm);outline-offset:2px}
+.main{background:var(--btn);color:var(--btnink)}
+.line{border:1.5px solid var(--line)}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+/* Su deposu */
+.tank{position:relative;overflow:hidden;background:var(--air);min-height:min(62svh,540px);display:flex}
+.water{position:absolute;inset:0;transform:translateY(calc(100% - var(--level,6%)));transition:transform 1.2s cubic-bezier(.2,.8,.2,1);background:var(--water)}
+.water svg{position:absolute;bottom:calc(100% - 1px);left:0;width:200%;height:26px;animation:drift 9s linear infinite}
+.water svg+svg{animation-duration:14s;animation-direction:reverse;height:36px}
+@keyframes drift{to{transform:translateX(-50%)}}
+.tank .wrap{position:relative;width:100%;display:flex;flex-direction:column;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:26px}
+.next{font-size:19px;margin:0}
+.next b{font-variant-numeric:tabular-nums}
+.amount{margin:auto 0 0;font-size:clamp(72px,24vw,124px);line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.amount small{font-size:.28em;letter-spacing:0;margin-left:.2em}
+.goal{margin:4px 0 22px}
+.drink{display:flex;gap:10px}.drink .main{flex:1;min-height:58px;font-size:19px}
+.drink .line{border-color:currentColor}
+section{padding:30px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}
+h2{font-size:22px;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0 0 14px}.soft{color:var(--soft);font-size:16px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+label.f{flex:1 1 130px;min-width:0;font-size:15px;color:var(--soft)}
+label.f input,label.f select{display:block;width:100%;min-width:0;height:48px;margin-top:4px;padding:0 12px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:inherit;font-size:17px;-webkit-appearance:none;appearance:none}
+ul{list-style:none;margin:0 0 18px;padding:0}
+li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+li .t{flex:1;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+li.off .t{color:var(--soft);font-weight:400}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:32px;margin:8px 0;border-radius:20px;background:var(--soft);position:relative;cursor:pointer;transition:background .2s}
+.sw:after{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:#128099}.sw:checked:after{transform:translateX(22px)}
+.del{color:var(--soft);padding:0 10px;font-weight:500}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
+.set{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0}
+.set span{flex:1}.set small{display:block;color:var(--soft);font-size:15px}
+.note{background:var(--air);border-radius:14px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px}.note span{flex:1}
+/* Alarm ekranı */
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--alarm);color:#2b0d05}
+dialog .wrap{height:100%;display:flex;flex-direction:column;padding-top:calc(40px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#ringTime{font-size:clamp(96px,30vw,170px);font-weight:700;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:auto 0 8px;animation:shake 1.6s infinite}
+@keyframes shake{0%,40%,to{transform:none}5%,15%,25%{transform:translateX(-5px)}10%,20%,30%{transform:translateX(5px)}}
+#ring h2{font-size:30px;margin-bottom:auto}
+#ring button{min-height:62px;font-size:20px;margin-top:12px;color:#2b0d05;border:2px solid #2b0d05}#ring .main{background:#2b0d05;color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="tank">
+  <div class="water" id="water" aria-hidden="true">
+    <svg viewBox="0 0 800 30" preserveAspectRatio="none"><path fill="var(--water2)" d="M0 30V15Q50 0 100 15T200 15T300 15T400 15T500 15T600 15T700 15T800 15V30Z"/></svg>
+    <svg viewBox="0 0 800 30" preserveAspectRatio="none"><path fill="var(--water)" d="M0 30V18Q100 4 200 18T400 18T600 18T800 18V30Z"/></svg>
+  </div>
+  <div class="wrap">
+    <p class="next" id="next"></p>
+    <div class="amount"><span id="ml">0</span><small>ml</small></div>
+    <p class="goal" id="goalText"></p>
+    <div class="drink"><button class="main" id="drink"></button><button class="line" id="undo">Geri al</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <section>
+    <div class="note" id="missed" role="status" hidden><span></span><button class="del" id="missedOk">Tamam</button></div>
+    <h2>Alarm saatlerin</h2>
+    <p class="soft" id="empty">Henüz saat yok. İlk saatini ekle, her gün o saatte alarm çalsın.</p>
+    <ul id="list"></ul>
+    <form class="row" id="add"><label class="f">Saat<input type="time" id="time" required></label><button class="main">Saat ekle</button></form>
+    <details><summary>Belli aralıklarla ekle</summary>
+      <form id="fill"><div class="row">
+        <label class="f">Başlangıç<input type="time" id="from" value="09:00" required></label>
+        <label class="f">Bitiş<input type="time" id="to" value="21:00" required></label>
+        <label class="f">Kaç dakikada bir<input type="number" id="every" value="120" min="15" max="720" inputmode="numeric" required></label>
+      </div><p class="soft" id="fillMsg" role="status" style="margin-top:12px">Mevcut saatlerin silinmez, yenileri eklenir.</p><button class="line">Saatleri oluştur</button></form>
+    </details>
+  </section>
+  <section>
+    <h2>Alarm</h2>
+    <div class="set"><span>Alarmı dene<small id="soundState">Sesi ve titreşimi kontrol et</small></span><button class="line" id="test">Çal</button></div>
+    <div class="set"><span>Bildirimler<small id="notifState"></small></span><button class="line" id="notif">Aç</button></div>
+    <label class="set" id="awakeRow"><span>Ekranı açık tut<small>Uygulama açıkken telefon uyumaz, alarm kaçmaz</small></span><input type="checkbox" class="sw" id="awake"></label>
+  </section>
+  <section>
+    <h2>Uygulama kapalıyken de uyarsın</h2>
+    <p class="soft">Bu uygulamanın alarmı uygulama açıkken çalar. Telefon kilitliyken veya uygulama kapalıyken de uyarı almak için saatlerini telefonunun takvimine ekle.</p>
+    <button class="line" id="ics">Takvime ekle</button>
+    <p class="soft" id="icsMsg" role="status" style="margin:12px 0 0"></p>
+  </section>
+  <section>
+    <h2>Su miktarı</h2>
+    <div class="row"><label class="f">Bardağın (ml)<input type="number" id="glass" min="50" max="1500" step="10" inputmode="numeric"></label><label class="f">Günlük hedefin (ml)<input type="number" id="goal" min="250" max="8000" step="50" inputmode="numeric"></label></div>
+  </section>
+  <section id="installBox">
+    <h2>Telefonunun ekranına ekle</h2>
+    <p class="soft" id="installText"></p>
+    <button class="main" id="install" hidden>Ana ekrana ekle</button>
+  </section>
+</main>
+<dialog id="ring" aria-labelledby="ringTitle"><div class="wrap">
+  <div id="ringTime"></div><h2 id="ringTitle">Su içme vakti</h2>
+  <button class="main" id="ringDrink"></button><button id="snooze">10 dakika ertele</button><button id="stop">Alarmı kapat</button>
+</div></dialog>
+<script src="app.js"></script>
+</body>
+</html>
